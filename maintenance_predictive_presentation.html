@@ -1,0 +1,505 @@
+
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:var(--font-sans);background:transparent}
+.deck{display:flex;flex-direction:column;gap:2px}
+.slide{width:100%;aspect-ratio:16/9;position:relative;overflow:hidden;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.nav{display:flex;align-items:center;justify-content:center;gap:8px;padding:16px 0 4px}
+.dot{width:8px;height:8px;border-radius:50%;background:var(--color-border-secondary);cursor:pointer;transition:background .2s}
+.dot.active{background:#0F6E56}
+.slide-wrap{position:relative;overflow:hidden;border-radius:8px;border:0.5px solid var(--color-border-tertiary)}
+.s{display:none;width:100%;aspect-ratio:16/9;position:relative;overflow:hidden}
+.s.active{display:block}
+.nav-btn{padding:6px 14px;border-radius:6px;border:0.5px solid var(--color-border-secondary);background:var(--color-background-primary);color:var(--color-text-primary);font-size:12px;cursor:pointer;font-family:var(--font-sans)}
+.nav-btn:hover{background:var(--color-background-secondary)}
+.slide-counter{font-size:12px;color:var(--color-text-secondary)}
+
+/* slide 1 cover */
+.s1{background:#0F2B4C}
+.s1 .accent-bar{position:absolute;left:0;top:0;width:6px;height:100%;background:#0F6E56}
+.s1 .tag{position:absolute;top:22px;right:28px;background:#0F6E56;color:#9FE1CB;font-size:9px;font-weight:500;padding:4px 10px;border-radius:20px;letter-spacing:.5px}
+.s1 .eyebrow{position:absolute;top:26px;left:28px;color:#5DCAA5;font-size:9px;letter-spacing:.8px}
+.s1 .title{position:absolute;top:90px;left:28px;color:#fff;font-size:clamp(18px,3.2vw,34px);font-weight:500;line-height:1.2;width:65%}
+.s1 .subtitle{position:absolute;top:72%;left:28px;color:#9FE1CB;font-size:clamp(10px,1.4vw,13px);font-style:italic}
+.s1 .authors{position:absolute;bottom:22px;left:28px;display:flex;gap:8px}
+.s1 .author-chip{background:rgba(255,255,255,.09);border:0.5px solid rgba(255,255,255,.18);color:#CBD5E1;font-size:10px;padding:4px 10px;border-radius:20px}
+.s1 .kpi-row{position:absolute;right:28px;top:50%;transform:translateY(-50%);display:flex;flex-direction:column;gap:10px}
+.s1 .kpi{background:rgba(255,255,255,.07);border:0.5px solid rgba(255,255,255,.12);border-radius:8px;padding:12px 16px;text-align:center;min-width:90px}
+.s1 .kpi-val{color:#5DCAA5;font-size:clamp(16px,2.5vw,26px);font-weight:500}
+.s1 .kpi-lbl{color:#64748B;font-size:8.5px;margin-top:2px}
+
+/* slide 2 objectifs */
+.s2{background:#fff}
+.s2 .slide-header{position:absolute;top:0;left:0;right:0;height:52px;background:#0F2B4C;display:flex;align-items:center;padding:0 24px;justify-content:space-between}
+.s2 .slide-header h2{color:#fff;font-size:clamp(11px,1.6vw,16px);font-weight:500}
+.s2 .slide-header .badge{background:#0F6E56;color:#E1F5EE;font-size:9px;padding:3px 10px;border-radius:20px}
+.s2 .modules{position:absolute;top:68px;left:20px;right:20px;display:grid;grid-template-columns:repeat(3,1fr);gap:10px;bottom:48px}
+.mod{border-radius:8px;overflow:hidden;border:0.5px solid #E2E8F0;display:flex;flex-direction:column}
+.mod-head{padding:10px 14px;font-size:clamp(10px,1.4vw,13px);font-weight:500;color:#fff}
+.mod-body{flex:1;padding:10px 14px;display:flex;flex-direction:column;gap:5px}
+.mod-item{font-size:clamp(8px,1.1vw,10.5px);color:#374151;display:flex;align-items:flex-start;gap:5px;line-height:1.4}
+.mod-dot{width:5px;height:5px;border-radius:50%;flex-shrink:0;margin-top:3px}
+.s2 .footnote{position:absolute;bottom:12px;left:20px;right:20px;font-size:9px;color:#94A3B8;text-align:center;font-style:italic}
+
+/* slide 3 données */
+.s3{background:#F8FAFC}
+.s3 .slide-header{position:absolute;top:0;left:0;right:0;height:52px;background:#0F2B4C;display:flex;align-items:center;padding:0 24px;justify-content:space-between}
+.s3 .slide-header h2{color:#fff;font-size:clamp(11px,1.6vw,16px);font-weight:500}
+.s3 .slide-header .badge{background:#085041;color:#9FE1CB;font-size:9px;padding:3px 10px;border-radius:20px}
+.s3 .content{position:absolute;top:62px;left:20px;right:20px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.card{background:#fff;border:0.5px solid #E2E8F0;border-radius:8px;padding:12px 14px;overflow:hidden}
+.card h3{font-size:clamp(9px,1.3vw,12px);font-weight:500;color:#0F2B4C;margin-bottom:8px;border-bottom:0.5px solid #E2E8F0;padding-bottom:6px}
+.stat-row{display:flex;justify-content:space-between;align-items:center;padding:3px 0;border-bottom:0.5px solid #F1F5F9}
+.stat-label{font-size:clamp(8px,1vw,10px);color:#64748B}
+.stat-val{font-size:clamp(8px,1vw,10px);font-weight:500;color:#0F2B4C}
+.pipe-step{display:flex;align-items:center;gap:8px;margin-bottom:8px}
+.pipe-circle{width:26px;height:26px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.pipe-text{font-size:clamp(8px,1.1vw,10.5px);color:#374151;line-height:1.4}
+.pipe-arrow{width:0.5px;height:8px;background:#CBD5E1;margin-left:12px}
+.feat-pills{display:flex;flex-wrap:wrap;gap:5px;margin-top:6px}
+.feat-pill{font-size:8px;padding:3px 8px;border-radius:20px;font-weight:500}
+
+/* slide 4 diagnostic */
+.s4{background:#fff}
+.s4 .slide-header{position:absolute;top:0;left:0;right:0;height:52px;background:#0F2B4C;display:flex;align-items:center;padding:0 24px;justify-content:space-between}
+.s4 .slide-header h2{color:#fff;font-size:clamp(11px,1.6vw,15px);font-weight:500}
+.s4 .content{position:absolute;top:62px;left:20px;right:20px;bottom:12px;display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.rule-box{background:#EAF3DE;border:0.5px solid #97C459;border-radius:8px;padding:10px 12px;margin-bottom:8px}
+.rule-box p{font-size:clamp(8px,1.1vw,10.5px);color:#27500A;line-height:1.5}
+.metric-grid{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:6px}
+.metric-card{background:#F8FAFC;border:0.5px solid #E2E8F0;border-radius:6px;padding:8px;text-align:center}
+.metric-val{font-size:clamp(14px,2vw,20px);font-weight:500}
+.metric-lbl{font-size:8px;color:#64748B;margin-top:1px}
+.model-row{display:flex;align-items:center;justify-content:space-between;padding:5px 0;border-bottom:0.5px solid #F1F5F9}
+.model-name{font-size:clamp(8px,1.1vw,10.5px);font-weight:500;color:#0F2B4C}
+.model-metrics{display:flex;gap:8px}
+.m-tag{font-size:8px;padding:2px 7px;border-radius:10px}
+
+/* slide 5 pronostic */
+.s5{background:#F8FAFC}
+.s5 .slide-header{position:absolute;top:0;left:0;right:0;height:52px;background:#0F2B4C;display:flex;align-items:center;padding:0 24px;justify-content:space-between}
+.s5 .slide-header h2{color:#fff;font-size:clamp(11px,1.6vw,15px);font-weight:500}
+.s5 .content{position:absolute;top:62px;left:20px;right:20px;bottom:12px;display:grid;grid-template-columns:1.1fr 0.9fr;gap:12px}
+.model-bench{background:#fff;border:0.5px solid #E2E8F0;border-radius:8px;padding:12px 14px}
+.bench-row{display:flex;align-items:center;gap:6px;padding:4px 0;border-bottom:0.5px solid #F8FAFC}
+.bench-rank{font-size:9px;font-weight:500;color:#94A3B8;width:14px;flex-shrink:0}
+.bench-name{font-size:clamp(8px,1.1vw,10px);color:#374151;flex:1;font-weight:500}
+.bench-bar-wrap{width:80px;height:7px;background:#F1F5F9;border-radius:4px;overflow:hidden}
+.bench-bar{height:100%;border-radius:4px}
+.bench-rmse{font-size:9px;color:#64748B;width:32px;text-align:right}
+.winner-badge{display:inline-flex;align-items:center;gap:4px;background:#E1F5EE;border:0.5px solid #5DCAA5;color:#085041;font-size:9px;padding:3px 9px;border-radius:20px;margin-top:8px}
+.rec-card{background:#fff;border:0.5px solid #E2E8F0;border-radius:8px;padding:12px 14px;display:flex;flex-direction:column;gap:8px}
+.rec-item{border-radius:6px;padding:8px 10px}
+
+/* slide 6 dashboard */
+.s6{background:#fff}
+.s6 .slide-header{position:absolute;top:0;left:0;right:0;height:52px;background:#0F2B4C;display:flex;align-items:center;padding:0 24px;justify-content:space-between}
+.s6 .slide-header h2{color:#fff;font-size:clamp(11px,1.6vw,16px);font-weight:500}
+.s6 .content{position:absolute;top:62px;left:20px;right:20px;bottom:12px;display:grid;grid-template-columns:repeat(5,1fr);gap:8px}
+.page-card{border-radius:8px;border:0.5px solid #E2E8F0;padding:10px;display:flex;flex-direction:column;gap:6px;background:#fff}
+.page-num{width:22px;height:22px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:10px;font-weight:500;flex-shrink:0}
+.page-title{font-size:clamp(9px,1.2vw,11px);font-weight:500;color:#0F2B4C;line-height:1.3}
+.page-desc{font-size:clamp(7.5px,1vw,9.5px);color:#64748B;line-height:1.5;flex:1}
+.page-features{display:flex;flex-direction:column;gap:3px;margin-top:auto}
+.pf{font-size:7.5px;color:#374151;display:flex;align-items:flex-start;gap:4px}
+.pf-dot{width:4px;height:4px;border-radius:50%;flex-shrink:0;margin-top:3px;background:#0F6E56}
+
+/* slide 7 résultats */
+.s7{background:#F8FAFC}
+.s7 .slide-header{position:absolute;top:0;left:0;right:0;height:52px;background:#0F2B4C;display:flex;align-items:center;padding:0 24px;justify-content:space-between}
+.s7 .slide-header h2{color:#fff;font-size:clamp(11px,1.6vw,16px);font-weight:500}
+.s7 .content{position:absolute;top:62px;left:20px;right:20px;bottom:12px}
+.kpi-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:12px}
+.kpi-c{background:#fff;border:0.5px solid #E2E8F0;border-radius:8px;padding:12px;text-align:center}
+.kpi-c .val{font-size:clamp(16px,2.8vw,28px);font-weight:500}
+.kpi-c .lbl{font-size:9px;color:#64748B;margin-top:3px;line-height:1.4}
+.kpi-c .model{font-size:8px;font-style:italic;color:#94A3B8;margin-top:2px}
+.insights{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.insight{background:#fff;border:0.5px solid #E2E8F0;border-radius:8px;padding:10px 12px}
+.insight h4{font-size:clamp(9px,1.2vw,11px);font-weight:500;color:#0F2B4C;margin-bottom:5px}
+.insight p{font-size:clamp(8px,1.1vw,10px);color:#374151;line-height:1.6}
+
+/* slide 8 conclusion */
+.s8{background:#0F2B4C}
+.s8 .accent-bar{position:absolute;left:0;top:0;width:6px;height:100%;background:#0F6E56}
+.s8 .title{position:absolute;top:28px;left:28px;color:#9FE1CB;font-size:9px;letter-spacing:1px;text-transform:uppercase}
+.s8 .main{position:absolute;top:60px;left:28px;right:28px;color:#fff;font-size:clamp(14px,2vw,20px);font-weight:500;line-height:1.4}
+.s8 .cards{position:absolute;top:150px;left:28px;right:28px;display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px}
+.s8 .c{background:rgba(255,255,255,.06);border:0.5px solid rgba(255,255,255,.12);border-radius:8px;padding:12px}
+.s8 .c h4{color:#5DCAA5;font-size:clamp(9px,1.3vw,11px);font-weight:500;margin-bottom:5px}
+.s8 .c p{color:#94A3B8;font-size:clamp(8px,1.1vw,9.5px);line-height:1.6}
+.s8 .bottom{position:absolute;bottom:18px;left:28px;right:28px;display:flex;justify-content:space-between;align-items:center}
+.s8 .quote{color:#5DCAA5;font-size:9px;font-style:italic;max-width:70%}
+.s8 .ensam{color:#3D5A80;font-size:9px}
+</style>
+
+<h2 class="sr-only">Présentation — Plateforme de Maintenance Prédictive, ENSAM Meknès 2025-2026</h2>
+
+<div class="slide-wrap">
+
+<div class="s s1 active">
+  <div class="accent-bar"></div>
+  <div class="tag">NASA CMAPSS FD001</div>
+  <div class="eyebrow">ENSAM MEKNÈS · 4ᵉ ANNÉE IA · 2025-2026</div>
+  <div class="title">Plateforme de Maintenance<br>Prédictive par l'IA</div>
+  <div class="subtitle">Diagnostic binaire · Pronostic RUL · Dashboard temps réel</div>
+  <div class="authors">
+    <div class="author-chip">Nkira Mohamed Reda</div>
+    <div class="author-chip">Elhakioui Asmae</div>
+  </div>
+  <div class="kpi-row">
+    <div class="kpi"><div class="kpi-val">99,8%</div><div class="kpi-lbl">Accuracy<br>diagnostic</div></div>
+    <div class="kpi"><div class="kpi-val">1,14</div><div class="kpi-lbl">RMSE RUL<br>XGBoost</div></div>
+    <div class="kpi"><div class="kpi-val">5+2</div><div class="kpi-lbl">Modèles<br>entraînés</div></div>
+  </div>
+</div>
+
+<div class="s s2">
+  <div class="slide-header">
+    <h2>Objectifs du projet</h2>
+    <div class="badge">Vue d'ensemble</div>
+  </div>
+  <div class="modules">
+    <div class="mod" style="border-color:#9FE1CB">
+      <div class="mod-head" style="background:#0F6E56">Diagnostic binaire</div>
+      <div class="mod-body" style="background:#E1F5EE">
+        <div class="mod-item"><div class="mod-dot" style="background:#0F6E56"></div>Identifier l'état de santé en temps réel</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#0F6E56"></div>Classification Sain / Défaillant</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#0F6E56"></div>Random Forest & SVM (noyau RBF)</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#0F6E56"></div>Seuil critique : RUL ≤ 30 cycles</div>
+      </div>
+    </div>
+    <div class="mod" style="border-color:#85B7EB">
+      <div class="mod-head" style="background:#185FA5">Pronostic RUL</div>
+      <div class="mod-body" style="background:#E6F1FB">
+        <div class="mod-item"><div class="mod-dot" style="background:#185FA5"></div>Estimer la durée de vie résiduelle</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#185FA5"></div>5 modèles de complexité croissante</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#185FA5"></div>XGBoost sélectionné (RMSE 1,14)</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#185FA5"></div>Recommandations maintenance auto</div>
+      </div>
+    </div>
+    <div class="mod" style="border-color:#AFA9EC">
+      <div class="mod-head" style="background:#534AB7">Dashboard Streamlit</div>
+      <div class="mod-body" style="background:#EEEDFE">
+        <div class="mod-item"><div class="mod-dot" style="background:#534AB7"></div>Interface 5 pages interactives</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#534AB7"></div>Monitoring signal temps réel</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#534AB7"></div>Benchmark & journal maintenance</div>
+        <div class="mod-item"><div class="mod-dot" style="background:#534AB7"></div>CPU-only, reproductible</div>
+      </div>
+    </div>
+  </div>
+  <div class="footnote">Industrie 4.0 — Du signal brut capteur à la décision opérationnelle</div>
+</div>
+
+<div class="s s3">
+  <div class="slide-header">
+    <h2>Données & prétraitement</h2>
+    <div class="badge">NASA CMAPSS FD001</div>
+  </div>
+  <div class="content">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card">
+        <h3>Jeu de données</h3>
+        <div class="stat-row"><span class="stat-label">Turbomoteurs (train/test)</span><span class="stat-val">100 / 100</span></div>
+        <div class="stat-row"><span class="stat-label">Cycles d'entraînement</span><span class="stat-val">17 731</span></div>
+        <div class="stat-row"><span class="stat-label">Capteurs physiques</span><span class="stat-val">21</span></div>
+        <div class="stat-row"><span class="stat-label">Condition opérationnelle</span><span class="stat-val">Unique (HPC)</span></div>
+        <div class="stat-row"><span class="stat-label">Écrêtage RUL cible</span><span class="stat-val">125 cycles</span></div>
+      </div>
+      <div class="card">
+        <h3>Features extraites</h3>
+        <div class="feat-pills">
+          <span class="feat-pill" style="background:#E1F5EE;color:#085041">RMS</span>
+          <span class="feat-pill" style="background:#E1F5EE;color:#085041">Kurtosis</span>
+          <span class="feat-pill" style="background:#E1F5EE;color:#085041">Peak-to-Peak</span>
+          <span class="feat-pill" style="background:#E1F5EE;color:#085041">Moyenne</span>
+          <span class="feat-pill" style="background:#E1F5EE;color:#085041">Écart-type</span>
+          <span class="feat-pill" style="background:#E6F1FB;color:#0C447C">FFT bins ×10</span>
+          <span class="feat-pill" style="background:#EEEDFE;color:#3C3489">Capteurs S2, S3, S4</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="padding:12px 14px">
+      <h3>Pipeline de prétraitement</h3>
+      <div class="pipe-step"><div class="pipe-circle" style="background:#E1F5EE;color:#085041;font-size:9px">①</div><div class="pipe-text"><strong style="font-size:10px">Signal brut</strong><br><span style="font-size:9px;color:#64748B">21 capteurs · unité + cycle</span></div></div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step"><div class="pipe-circle" style="background:#E6F1FB;color:#0C447C;font-size:9px">②</div><div class="pipe-text"><strong style="font-size:10px">Fenêtre glissante</strong><br><span style="font-size:9px;color:#64748B">Extraction RMS, Kurtosis, Peak-to-Peak…</span></div></div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step"><div class="pipe-circle" style="background:#EEEDFE;color:#3C3489;font-size:9px">③</div><div class="pipe-text"><strong style="font-size:10px">Spectre FFT</strong><br><span style="font-size:9px;color:#64748B">10 bins basses fréquences (S2, S3, S4)</span></div></div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step"><div class="pipe-circle" style="background:#FAEEDA;color:#633806;font-size:9px">④</div><div class="pipe-text"><strong style="font-size:10px">Normalisation sélective</strong><br><span style="font-size:9px;color:#64748B">StandardScaler pour Huber, MLP, SVM</span></div></div>
+      <div class="pipe-arrow"></div>
+      <div class="pipe-step"><div class="pipe-circle" style="background:#EAF3DE;color:#27500A;font-size:9px">⑤</div><div class="pipe-text"><strong style="font-size:10px">Vecteur feature final</strong><br><span style="font-size:9px;color:#64748B">Entraînement des modèles IA</span></div></div>
+    </div>
+  </div>
+</div>
+
+<div class="s s4">
+  <div class="slide-header">
+    <h2>Module diagnostic — classification binaire</h2>
+    <div class="badge" style="background:#27500A;color:#C0DD97">Résultats</div>
+  </div>
+  <div class="content">
+    <div style="display:flex;flex-direction:column;gap:10px">
+      <div class="card">
+        <h3>Règle de classification</h3>
+        <div class="rule-box"><p><strong>Sain</strong> si RUL &gt; 30 cycles<br><strong>Défaillant</strong> si RUL ≤ 30 cycles<br><span style="color:#3B6D11;font-size:9px">Seuil = fenêtre d'intervention aéronautique typique</span></p></div>
+        <h3 style="margin-top:8px">Modèles entraînés</h3>
+        <div class="model-row">
+          <span class="model-name">Random Forest</span>
+          <div class="model-metrics">
+            <span class="m-tag" style="background:#EAF3DE;color:#27500A">200 arbres</span>
+            <span class="m-tag" style="background:#E6F1FB;color:#0C447C">Vote majoritaire</span>
+          </div>
+        </div>
+        <div class="model-row" style="border:none">
+          <span class="model-name">SVM noyau RBF</span>
+          <div class="model-metrics">
+            <span class="m-tag" style="background:#EEEDFE;color:#3C3489">K(x,x')=exp(−γ‖x-x'‖²)</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="card">
+      <h3>Performances comparées</h3>
+      <div class="metric-grid">
+        <div class="metric-card">
+          <div class="metric-val" style="color:#0F6E56">99,79%</div>
+          <div class="metric-lbl">Accuracy<br>Random Forest</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color:#0F6E56">100%</div>
+          <div class="metric-lbl">Recall<br>Random Forest</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color:#185FA5">99,65%</div>
+          <div class="metric-lbl">Accuracy<br>SVM RBF</div>
+        </div>
+        <div class="metric-card">
+          <div class="metric-val" style="color:#185FA5">99,82%</div>
+          <div class="metric-lbl">F1-Score<br>SVM RBF</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;padding:8px;background:#EAF3DE;border-radius:6px;border:0.5px solid #97C459">
+        <p style="font-size:9.5px;color:#27500A;line-height:1.6"><strong>Recall RF = 100%</strong> — Aucun moteur défaillant classé sain. Critère primordial en contexte de sécurité aéronautique.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="s s5">
+  <div class="slide-header">
+    <h2>Module pronostic — estimation de la RUL</h2>
+    <div class="badge" style="background:#0C447C;color:#B5D4F4">Benchmark 5 modèles</div>
+  </div>
+  <div class="content">
+    <div class="model-bench">
+      <h3 style="font-size:11px;font-weight:500;color:#0F2B4C;margin-bottom:8px;border-bottom:0.5px solid #E2E8F0;padding-bottom:6px">Comparaison RMSE (plus bas = meilleur)</h3>
+      <div class="bench-row">
+        <span class="bench-rank">①</span>
+        <span class="bench-name" style="color:#0F6E56">XGBoost ★</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="width:8%;background:#0F6E56"></div></div>
+        <span class="bench-rmse" style="color:#0F6E56">1,14</span>
+      </div>
+      <div class="bench-row">
+        <span class="bench-rank">②</span>
+        <span class="bench-name">Random Forest</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="width:11%;background:#378ADD"></div></div>
+        <span class="bench-rmse">1,40</span>
+      </div>
+      <div class="bench-row">
+        <span class="bench-rank">③</span>
+        <span class="bench-name">Decision Tree</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="width:18%;background:#7F77DD"></div></div>
+        <span class="bench-rmse">2,29</span>
+      </div>
+      <div class="bench-row">
+        <span class="bench-rank">④</span>
+        <span class="bench-name">MLP Regressor</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="width:24%;background:#EF9F27"></div></div>
+        <span class="bench-rmse">3,05</span>
+      </div>
+      <div class="bench-row" style="border:none">
+        <span class="bench-rank">⑤</span>
+        <span class="bench-name">Huber Regressor</span>
+        <div class="bench-bar-wrap"><div class="bench-bar" style="width:78%;background:#E24B4A"></div></div>
+        <span class="bench-rmse">9,94</span>
+      </div>
+      <div class="winner-badge">XGBoost — R² = 0,9984 · 5s entraînement · 14× plus rapide que RF</div>
+    </div>
+    <div class="rec-card">
+      <h3 style="font-size:11px;font-weight:500;color:#0F2B4C;margin-bottom:2px;border-bottom:0.5px solid #E2E8F0;padding-bottom:6px">Recommandations prescriptives</h3>
+      <div class="rec-item" style="background:#EAF3DE;border:0.5px solid #97C459">
+        <p style="font-size:9.5px;color:#27500A;font-weight:500">RUL &gt; 80 cycles</p>
+        <p style="font-size:9px;color:#3B6D11">Aucune action — inspection de routine</p>
+      </div>
+      <div class="rec-item" style="background:#FAEEDA;border:0.5px solid #EF9F27">
+        <p style="font-size:9.5px;color:#633806;font-weight:500">40 &lt; RUL ≤ 80</p>
+        <p style="font-size:9px;color:#854F0B">Planifier une maintenance préventive</p>
+      </div>
+      <div class="rec-item" style="background:#FCEBEB;border:0.5px solid #F09595">
+        <p style="font-size:9.5px;color:#501313;font-weight:500">RUL ≤ 40</p>
+        <p style="font-size:9px;color:#791F1F">CRITIQUE — Intervention immédiate requise</p>
+      </div>
+      <div style="margin-top:4px;padding:6px 8px;background:#F8FAFC;border-radius:6px">
+        <p style="font-size:8.5px;color:#64748B">Health Index = clip(RUL / 125, 0, 1) × 100%</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="s s6">
+  <div class="slide-header">
+    <h2>Dashboard Streamlit — 5 pages</h2>
+    <div class="badge" style="background:#3C3489;color:#CECBF6">Interface interactive</div>
+  </div>
+  <div class="content">
+    <div class="page-card" style="border-color:#9FE1CB">
+      <div class="page-num" style="background:#E1F5EE;color:#085041">1</div>
+      <div class="page-title">Home · Vue flotte</div>
+      <div class="page-features">
+        <div class="pf"><div class="pf-dot" style="background:#0F6E56"></div>Cartes santé par unité</div>
+        <div class="pf"><div class="pf-dot" style="background:#0F6E56"></div>Jauge Health Index</div>
+        <div class="pf"><div class="pf-dot" style="background:#0F6E56"></div>Code couleur vert/orange/rouge</div>
+        <div class="pf"><div class="pf-dot" style="background:#0F6E56"></div>Lancement simulation</div>
+      </div>
+    </div>
+    <div class="page-card" style="border-color:#85B7EB">
+      <div class="page-num" style="background:#E6F1FB;color:#0C447C">2</div>
+      <div class="page-title">Monitoring signal</div>
+      <div class="page-features">
+        <div class="pf"><div class="pf-dot" style="background:#185FA5"></div>Signaux S2, S3, S4 live</div>
+        <div class="pf"><div class="pf-dot" style="background:#185FA5"></div">Métriques RMS, Kurtosis…</div>
+        <div class="pf"><div class="pf-dot" style="background:#185FA5"></div>Spectre FFT temps réel</div>
+        <div class="pf"><div class="pf-dot" style="background:#185FA5"></div>Seuil anomalie configurable</div>
+      </div>
+    </div>
+    <div class="page-card" style="border-color:#AFA9EC">
+      <div class="page-num" style="background:#EEEDFE;color:#3C3489">3</div>
+      <div class="page-title">IA Lab · Benchmark</div>
+      <div class="page-features">
+        <div class="pf"><div class="pf-dot" style="background:#534AB7"></div>Tableau MAE, RMSE, R²</div>
+        <div class="pf"><div class="pf-dot" style="background:#534AB7"></div>Scatter réel vs prédit</div>
+        <div class="pf"><div class="pf-dot" style="background:#534AB7"></div>Histogramme résidus</div>
+        <div class="pf"><div class="pf-dot" style="background:#534AB7"></div>Matrices confusion RF/SVM</div>
+      </div>
+    </div>
+    <div class="page-card" style="border-color:#EF9F27">
+      <div class="page-num" style="background:#FAEEDA;color:#633806">4</div>
+      <div class="page-title">Pronostic & RUL</div>
+      <div class="page-features">
+        <div class="pf"><div class="pf-dot" style="background:#854F0B"></div>Courbe Health Index ±σ</div>
+        <div class="pf"><div class="pf-dot" style="background:#854F0B"></div>Compte à rebours RUL</div>
+        <div class="pf"><div class="pf-dot" style="background:#854F0B"></div>Recommandations auto</div>
+        <div class="pf"><div class="pf-dot" style="background:#854F0B"></div>Export PDF rapport</div>
+      </div>
+    </div>
+    <div class="page-card" style="border-color:#F09595">
+      <div class="page-num" style="background:#FCEBEB;color:#791F1F">5</div>
+      <div class="page-title">Log & maintenance</div>
+      <div class="page-features">
+        <div class="pf"><div class="pf-dot" style="background:#A32D2D"></div>Journal CSV persistant</div>
+        <div class="pf"><div class="pf-dot" style="background:#A32D2D"></div>Tri, filtrage, export</div>
+        <div class="pf"><div class="pf-dot" style="background:#A32D2D"></div>Marquage résolu/en cours</div>
+        <div class="pf"><div class="pf-dot" style="background:#A32D2D"></div>Saisie manuelle maintenance</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="s s7">
+  <div class="slide-header">
+    <h2>Résultats & performances</h2>
+    <div class="badge" style="background:#0F6E56;color:#E1F5EE">Synthèse quantitative</div>
+  </div>
+  <div class="content">
+    <div class="kpi-grid">
+      <div class="kpi-c">
+        <div class="val" style="color:#0F6E56">0,9989</div>
+        <div class="lbl">F1-Score diagnostic</div>
+        <div class="model">Random Forest</div>
+      </div>
+      <div class="kpi-c">
+        <div class="val" style="color:#0F6E56">100%</div>
+        <div class="lbl">Recall — classe Défaillant</div>
+        <div class="model">Random Forest</div>
+      </div>
+      <div class="kpi-c">
+        <div class="val" style="color:#185FA5">1,14</div>
+        <div class="lbl">RMSE pronostic RUL</div>
+        <div class="model">XGBoost</div>
+      </div>
+      <div class="kpi-c">
+        <div class="val" style="color:#185FA5">0,9984</div>
+        <div class="lbl">R² pronostic RUL</div>
+        <div class="model">XGBoost</div>
+      </div>
+    </div>
+    <div class="insights">
+      <div class="insight">
+        <h4>XGBoost vs Random Forest</h4>
+        <p>XGBoost atteint RMSE 1,14 (RF: 1,40) avec un temps d'entraînement 14× plus court (5s vs 69s). Résidus centrés en zéro, sans biais systématique détectable. R²test ≈ R²train : pas d'overfitting.</p>
+      </div>
+      <div class="insight">
+        <h4>Robustesse & limites</h4>
+        <p>Pipeline CPU-only entièrement reproductible. Mono-condition FD001 : généralisation à FD002-4 non garantie. Prédiction ponctuelle — pas d'intervalle de confiance natif. LSTM/TCN prévu en perspective.</p>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="s s8">
+  <div class="accent-bar"></div>
+  <div class="title">CONCLUSION</div>
+  <div class="main">Une chaîne de valeur complète :<br>du signal capteur brut à la décision opérationnelle.</div>
+  <div class="cards">
+    <div class="c">
+      <h4>Points forts</h4>
+      <p>Pipeline modulaire & documenté · Fallback synthétique · CPU-only reproductible · Journal compatible CMMS réel</p>
+    </div>
+    <div class="c">
+      <h4>Perspectives</h4>
+      <p>LSTM / TCN pour RUL &lt; 0,8 RMSE · Quantile Regression · Multi-dataset FD001–4 · API REST FastAPI</p>
+    </div>
+    <div class="c">
+      <h4>Bilan technique</h4>
+      <p>99,8% accuracy · RMSE 1,14 · 5 modèles comparés · 5 pages dashboard · Streamlit interactif</p>
+    </div>
+  </div>
+  <div class="bottom">
+    <div class="quote">"La maintenance prédictive — premier pas vers l'usine autonome et résiliente de demain."</div>
+    <div class="ensam">ENSAM Meknès · Avril 2026</div>
+  </div>
+</div>
+
+</div>
+
+<div class="nav">
+  <button class="nav-btn" onclick="go(-1)">← Préc.</button>
+  <div style="display:flex;gap:6px;align-items:center" id="dots"></div>
+  <button class="nav-btn" onclick="go(1)">Suiv. →</button>
+  <span class="slide-counter" id="counter"></span>
+</div>
+
+<script>
+const slides = document.querySelectorAll('.s');
+const dotsEl = document.getElementById('dots');
+const counterEl = document.getElementById('counter');
+let cur = 0;
+slides.forEach((_,i) => {
+  const d = document.createElement('div');
+  d.className = 'dot' + (i===0?' active':'');
+  d.onclick = () => show(i);
+  dotsEl.appendChild(d);
+});
+function show(n) {
+  slides[cur].classList.remove('active');
+  dotsEl.children[cur].classList.remove('active');
+  cur = (n + slides.length) % slides.length;
+  slides[cur].classList.add('active');
+  dotsEl.children[cur].classList.add('active');
+  counterEl.textContent = (cur+1) + ' / ' + slides.length;
+}
+function go(d) { show(cur+d); }
+counterEl.textContent = '1 / ' + slides.length;
+</script>
